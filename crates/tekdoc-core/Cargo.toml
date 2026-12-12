@@ -1,0 +1,17 @@
+[package]
+name = "tekdoc-core"
+description = "TekDoc file layer: atomic saves, .tkdoc bundles (zip or folder), version snapshots, CLI parsing, self-test"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[dev-dependencies]
+tempfile = "3"

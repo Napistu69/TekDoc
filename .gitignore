@@ -1,0 +1,23 @@
+# Build output and caches (all rebuildable)
+node_modules/
+dist/
+target/
+src-tauri/gen/
+src-tauri/target/
+*.tsbuildinfo
+
+# Packaging scratch
+TekDoc-*-windows-portable/
+TekDoc-*-windows-portable.zip
+TekDoc-*-SHA256SUMS.txt
+release/
+
+# Test scratch
+tests/out/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
