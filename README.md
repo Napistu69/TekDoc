@@ -4,6 +4,8 @@
 
 TekDoc is a writing app for Windows (it also builds for macOS and Linux). It does what you'd use Word or Google Docs for: letters, notes, reports, books. It never sends anything anywhere: no account, no cloud, no tracking.
 
+![TekDoc in the Ember theme: a blank page with the outline panel open](docs/screenshots/tekdoc-ember.png)
+
 ## Install (Windows)
 
 1. Go to the [Releases page](https://github.com/Napistu69/TekDoc/releases).
