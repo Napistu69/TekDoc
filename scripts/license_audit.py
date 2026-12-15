@@ -4,7 +4,7 @@
 Every npm package and every Rust crate is checked. The rules:
   * Shipped in the app: only MIT, Apache-2.0, BSD, ISC, Zlib or Unicode licences
     (when a package offers a choice, the most permissive choice is used),
-    plus MPL-2.0 crates from Tauri's webview layer, used unchanged and named in NOTICE.
+    No MPL-2.0 code may ship: option-ext is replaced by patches/option-ext (MIT); Tauri's MPL HTML crates run only at compile time.
   * Anywhere (shipped, build or dev tools): no GPL, AGPL, LGPL, SSPL, no proprietary,
     no unknown licence.
 "Shipped" npm packages are the ones Vite actually bundled into the app
@@ -93,6 +93,25 @@ def npm_packages():
     return out
 
 
+TREE_LINE = re.compile(r"^(\S+) v(\S+)")
+
+
+def shipped_closure(target, root_pkg):
+    """Crates compiled into the app for one target, as name@version (TekWave 0.2's method).
+
+    "cargo tree" resolves features the way the build does: build scripts, dev dependencies and proc-macros (with
+    everything below them) are left out. "cargo metadata" merged those, which wrongly counted Tauri's compile-time
+    HTML crates (cssparser, selectors, ...) and proc-macros as shipped."""
+    r = subprocess.run(["cargo", "tree", "--locked", "-p", root_pkg, "--target", target, "-e", "normal,no-proc-macro",
+                        "--prefix", "none", "--format", "{p}"], cwd=ROOT, check=True, capture_output=True, text=True)
+    out = set()
+    for line in r.stdout.splitlines():
+        m = TREE_LINE.match(line.strip())
+        if m:
+            out.add(m.group(1) + "@" + m.group(2))
+    return out
+
+
 def cargo_packages():
     def run(extra):
         r = subprocess.run(["cargo", "metadata", "--format-version", "1", "--locked", *extra], cwd=ROOT, check=True, capture_output=True)
@@ -101,21 +120,7 @@ def cargo_packages():
     allm = run([])
     shipped = set()
     for target in ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu", "aarch64-apple-darwin"]:
-        m = run(["--filter-platform", target])
-        nodes = {n["id"]: n for n in m["resolve"]["nodes"]}
-        pk = {p["id"]: p for p in m["packages"]}
-        root_id = next(p["id"] for p in m["packages"] if p["name"] == "tekdoc")
-        stack, seen = [root_id], set()
-        while stack:
-            i = stack.pop()
-            if i in seen:
-                continue
-            seen.add(i)
-            for d in nodes[i]["deps"]:
-                if any(k["kind"] is None for k in d["dep_kinds"]):
-                    stack.append(d["pkg"])
-        for i in seen:
-            shipped.add(pk[i]["name"] + "@" + pk[i]["version"])
+        shipped |= shipped_closure(target, "tekdoc")
     out = []
     for p in allm["packages"]:
         if p["name"] in OURS and not p.get("source"):
@@ -135,8 +140,8 @@ def main():
             overridden.append(f"  {p['eco']} {p['name']}@{p['version']}  {p['license']} -> {o[0]}  ({o[1]})")
             p["license"] = o[0]
         p["class"] = classify(p["license"])
-    bad = [p for p in pkgs if p["class"] in ("copyleft", "unknown") or (p["shipped"] and p["class"] == "permissive")]
-    mpl = [p for p in pkgs if p["class"] == "mpl"]
+    bad = [p for p in pkgs if p["class"] in ("copyleft", "unknown") or (p["shipped"] and p["class"] == "permissive") or (p["shipped"] and p["class"] == "mpl")]
+    mpl = [p for p in pkgs if p["class"] == "mpl" and not p["shipped"]]   # build tools only; shipped MPL is a problem above
     tools_only = [p for p in pkgs if p["class"] == "permissive" and not p["shipped"]]
     counts = {}
     for p in pkgs:
@@ -153,7 +158,7 @@ def main():
     lines += ["", f"Licence metadata corrected after reading the LICENSE file: {len(overridden)}"] + overridden
     lines += ["", f"Problems (GPL/AGPL/LGPL/SSPL, unknown, or a shipped licence outside the allow-list): {len(bad)}"]
     lines += [f"  {p['eco']} {p['name']}@{p['version']}  {p['license'] or '(no license field)'}{tag(p)}" for p in bad]
-    lines += ["", f"MPL-2.0 (allowed unchanged, listed in NOTICE): {len(mpl)}"]
+    lines += ["", f"MPL-2.0 in build tools only (not in the app; shipped MPL counts as a problem): {len(mpl)}"]
     lines += [f"  {p['eco']} {p['name']}@{p['version']}  {p['license']}{tag(p)}" for p in mpl]
     lines += ["", f"Other permissive licences, build/dev tools only (not in the app): {len(tools_only)}"]
     lines += [f"  {p['eco']} {p['name']}@{p['version']}  {p['license']}" for p in tools_only]
@@ -180,7 +185,7 @@ def write_third_party(pkgs):
         "",
         "Where a package offers a choice of licences, TekDoc uses it under the permissive one",
         "(for example jszip, \"MIT OR GPL-3.0-or-later\", is used under MIT).",
-        "The MPL-2.0 crates are used unchanged; see NOTICE for their source links.",
+        "No MPL-2.0 code ships in the app (see NOTICE).",
         "",
     ]
     for eco, title in (("npm", "JavaScript (bundled into the app window)"), ("cargo", "Rust (compiled into the app on Windows, macOS or Linux)")):
