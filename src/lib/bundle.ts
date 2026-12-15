@@ -7,7 +7,7 @@ import { ASSET_RE } from "./assets";
 
 export const FORMAT_VERSION = 1;
 export const APP_NAME = "TekDoc";
-export const APP_VERSION = "0.1.0";
+export const APP_VERSION = "0.1.1";
 
 export interface Manifest {
   format: "tkdoc";

@@ -241,7 +241,7 @@ pub fn run(linked_crates: &str, tauri_conf: &str) -> Report {
 mod tests {
     use super::*;
 
-    const CONF: &str = r#"{"productName":"TekDoc","version":"0.1.0","app":{"windows":[{"decorations":false,"shadow":false}],"security":{"csp":"default-src 'self'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://api.github.com; object-src 'none'; frame-src 'none'"}}}"#;
+    const CONF: &str = r#"{"productName":"TekDoc","version":"0.1.1","app":{"windows":[{"decorations":false,"shadow":false}],"security":{"csp":"default-src 'self'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://api.github.com; object-src 'none'; frame-src 'none'"}}}"#;
 
     #[test]
     fn every_check_passes() {

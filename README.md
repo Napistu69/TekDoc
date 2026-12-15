@@ -10,9 +10,9 @@ TekDoc is a writing app for Windows (it also builds for macOS and Linux). It doe
 
 1. Go to the [Releases page](https://github.com/Napistu69/TekDoc/releases).
 2. Download one of these:
-   - **TekDoc_0.1.0_x64-setup.exe**: the installer. Later versions install over it and your shortcuts keep working. It also lets you double-click `.tkdoc` files to open them.
-   - **TekDoc-0.1.0-windows-portable.zip**: no install. Unzip it anywhere and run `TekDoc.exe`.
-   - **TekDoc-0.1.0-SHA256SUMS.txt**: fingerprints, so you can check the download wasn't changed.
+   - **TekDoc_0.1.1_x64-setup.exe**: the installer. Later versions install over it and your shortcuts keep working. It also lets you double-click `.tkdoc` files to open them.
+   - **TekDoc-0.1.1-windows-portable.zip**: no install. Unzip it anywhere and run `TekDoc.exe`.
+   - **TekDoc-0.1.1-SHA256SUMS.txt**: fingerprints, so you can check the download wasn't changed.
 3. Windows may say "Windows protected your PC" because the app isn't signed with a paid certificate. Click **More info → Run anyway**.
 
 TekDoc uses Microsoft Edge WebView2, which is already part of Windows 10 and 11. It looks sharp on 4K screens at any scaling (125%, 150%, 200%).
